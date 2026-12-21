@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1학년 2학기 학점 계산기</title>
+<meta name="claude:search" content="1학년 2학기 9과목, 총 25학점의 성적을 과목마다 골라 4.3 만점 평점 평균을 바로 계산하는 학점 계산기. 과목별로 A+부터 F까지 고르면 학점 가중 평균이 소수 둘째 자리까지 나온다. 민트색 큰 숫자 패널과 흰 과목 목록으로 된 GPA 계산기 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#121a15);--fink:light-dark(#0b0b0b,#b8f5d0);--sel:light-dark(#f4f4f4,#171717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh}
+#panel{background:var(--field);color:var(--fink);padding:clamp(24px,5vw,56px) max(4vw,16px);display:flex;flex-direction:column;gap:24px}
+#panel>div{position:sticky;top:24px;display:flex;flex-direction:column;gap:22px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+.lbl{font-size:14px;margin:0 0 2px}
+#avg{font-size:clamp(76px,13vw,140px);line-height:.95;font-weight:700;letter-spacing:-.03em;margin:0}
+#avg small{font-size:.28em;font-weight:500;letter-spacing:0;margin-left:6px}
+#letter{font-size:17px;font-weight:500;margin:8px 0 0}
+.meter{height:10px;background:color-mix(in srgb,var(--fink) 15%,transparent);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--fink);width:0;transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
+.stats div{border-top:1.5px solid var(--fink);padding-top:8px}
+.stats dt{font-size:13px}
+.stats dd{margin:0;font:700 24px/1.2 "Space Grotesk",sans-serif}
+#list{padding:clamp(24px,5vw,56px) max(4vw,16px);max-width:760px}
+h2{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.name{font-weight:500}
+.area{display:block;font-size:13px;color:var(--mute)}
+.cr{font:500 15px "Space Grotesk","Noto Sans KR",sans-serif;color:var(--mute);white-space:nowrap}
+select{font:500 16px "Space Grotesk",sans-serif;min-height:44px;width:96px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--sel);color:var(--ink)}
+select.on{border-color:var(--ink);background:var(--bg)}
+select:focus-visible,button:focus-visible{outline:3px solid #2fbf71;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.fill{background:var(--ink);color:var(--bg)}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+.scale{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:12px}
+.scale span{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:500 15px "Space Grotesk",sans-serif;text-align:center}
+.scale b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);min-height:0}#panel>div{position:static}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="panel"><div>
+  <h1>1학년 2학기 학점 계산기</h1>
+  <div>
+    <p class="lbl">평점 평균 (4.3 만점)</p>
+    <p id="avg" class="num">–</p>
+    <p id="letter">과목별 성적을 고르면 바로 계산돼요</p>
+  </div>
+  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+  <dl class="stats">
+    <div><dt>입력한 학점</dt><dd id="done">0 / 25</dd></div>
+    <div><dt>평점 × 학점 합</dt><dd id="sum">0.0</dd></div>
+    <div><dt>입력한 과목</dt><dd id="cnt">0 / 9</dd></div>
+  </dl>
+</div></section>
+
+<section id="list">
+  <h2>과목별 성적</h2>
+  <p class="sub">9과목, 총 25학점(미술·체육 제외). 고르지 않은 과목은 평균에서 빠져요.</p>
+  <ul id="subjects"></ul>
+  <div class="row">
+    <button id="allA" type="button">모두 A+로 채우기</button>
+    <button id="reset" type="button" class="fill">전부 지우기</button>
+    <button id="undo" type="button" hidden>되돌리기</button>
+  </div>
+  <details>
+    <summary>사용한 4.3 만점 환산표</summary>
+    <div class="scale" id="scale"></div>
+    <p class="note">평균 = Σ(평점 × 학점) ÷ 입력한 학점 합, 소수 셋째 자리에서 반올림. 고른 성적은 이 브라우저에만 저장돼요.</p>
+  </details>
+</section>
+</main>
+
+<script>
+{
+const subjects=[
+  ["국어","국어 II",2],["사회","현대사회와법",2],["외국어","영어 II",3],["수학","수학 II",4],
+  ["과학","기초물리학및실험 II",3],["과학","기초화학및실험 II",3],
+  ["과학","기초생명과학및실험 II",3],["과학","기초지구과학및실험 II",3],["정보과학","정보과학 II",2]
+];
+const scale=[["A+",4.3],["A0",4.0],["A-",3.7],["B+",3.3],["B0",3.0],["B-",2.7],["C+",2.3],["C0",2.0],["C-",1.7],["D+",1.3],["D0",1.0],["D-",0.7],["F",0.0]];
+const pts=Object.fromEntries(scale);
+const KEY="gpa-1-2-v2";const TOTAL=subjects.reduce((a,s)=>a+s[2],0);
+const $=id=>document.getElementById(id);
+const opts='<option value="">선택</option>'+scale.map(([g])=>`<option value="${g}">${g}</option>`).join('');
+$("subjects").innerHTML=subjects.map(([a,n,c],i)=>`<li><label for="g${i}"><span class="name">${n}</span><span class="area">${a}</span></label><span class="cr">${c}학점</span><select id="g${i}">${opts}</select></li>`).join('');
+$("scale").innerHTML=scale.map(([g,p])=>`<span>${g}<b>${p.toFixed(1)}</b></span>`).join('');
+const sels=subjects.map((_,i)=>$("g"+i));
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+sels.forEach((s,i)=>{if(saved[i]&&saved[i] in pts)s.value=saved[i]});
+let last=null;
+function letterOf(v){for(const [g,p] of scale)if(v>=p-1e-9)return g;return "F"}
+function calc(){
+  let sum=0,cr=0,n=0;
+  sels.forEach((s,i)=>{s.classList.toggle("on",!!s.value);if(s.value){sum+=pts[s.value]*subjects[i][2];cr+=subjects[i][2];n++}});
+  sum=Math.round(sum*100)/100;
+  const avg=cr?Math.round(sum/cr*100)/100:null;
+  $("avg").innerHTML=avg===null?"–":avg.toFixed(2)+'<small>/ 4.3</small>';
+  $("letter").textContent=avg===null?"과목별 성적을 고르면 바로 계산돼요":cr<TOTAL?`평균 ${letterOf(avg)} 수준 · ${TOTAL-cr}학점 남음`:`평균 ${letterOf(avg)} 수준 · 전 과목 입력 완료`;
+  $("bar").style.width=avg===null?"0":(avg/4.3*100)+"%";
+  $("done").textContent=`${cr} / ${TOTAL}`;
+  $("sum").textContent=sum.toFixed(1);
+  $("cnt").textContent=`${n} / ${subjects.length}`;
+  try{localStorage.setItem(KEY,JSON.stringify(sels.map(s=>s.value)))}catch(e){}
+}
+sels.forEach(s=>s.addEventListener("change",()=>{$("undo").hidden=true;calc()}));
+function bulk(v){last=sels.map(s=>s.value);sels.forEach(s=>s.value=v);$("undo").hidden=false;calc()}
+$("allA").onclick=()=>bulk("A+");
+$("reset").onclick=()=>bulk("");
+$("undo").onclick=()=>{if(last){sels.forEach((s,i)=>s.value=last[i]);last=null}$("undo").hidden=true;calc()};
+calc();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
