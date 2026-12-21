@@ -3,127 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>1학년 2학기 학점 계산기</title>
-<meta name="claude:search" content="1학년 2학기 9과목, 총 25학점의 성적을 과목마다 골라 4.3 만점 평점 평균을 바로 계산하는 학점 계산기. 과목별로 A+부터 F까지 고르면 학점 가중 평균이 소수 둘째 자리까지 나온다. 민트색 큰 숫자 패널과 흰 과목 목록으로 된 GPA 계산기 화면.">
+<title>경곽 1학년 학점 계산기</title>
+<meta name="claude:search" content="1학년 2학기 9과목의 성적을 골라 4.3 만점 평점 평균을 계산하는 학점 계산기. 과목마다 A+부터 F까지 고르면 학점 가중 평균이 도장처럼 찍히고, 점수대에 맞는 응원 문구가 손글씨로 나온다. 성적표 같은 종이 카드와 남색 머리띠로 된 GPA 계산기.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--mint:#b8f5d0;--field:light-dark(#b8f5d0,#121a15);--fink:light-dark(#0b0b0b,#b8f5d0);--sel:light-dark(#f4f4f4,#171717)}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f4,#0f1218);--paper:light-dark(#fff,#181c24);--ink:light-dark(#151a22,#eef1f6);--mute:light-dark(#6a7280,#9aa3b2);--line:light-dark(#e4e7ec,#2a303b);--navy:#16264a;--red:#d9342b;--hl:light-dark(#fff3b0,#3a3412)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif}
-main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:100vh}
-#panel{background:var(--field);color:var(--fink);padding:clamp(24px,5vw,56px) max(4vw,16px);display:flex;flex-direction:column;gap:24px}
-#panel>div{position:sticky;top:24px;display:flex;flex-direction:column;gap:22px}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
-.lbl{font-size:14px;margin:0 0 2px}
-#avg{font-size:clamp(76px,13vw,140px);line-height:.95;font-weight:700;letter-spacing:-.03em;margin:0}
-#avg small{font-size:.28em;font-weight:500;letter-spacing:0;margin-left:6px}
-#letter{font-size:17px;font-weight:500;margin:8px 0 0}
-.meter{height:10px;background:color-mix(in srgb,var(--fink) 15%,transparent);border-radius:5px;overflow:hidden}
-.meter i{display:block;height:100%;background:var(--fink);width:0;transition:width .25s}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
-.stats div{border-top:1.5px solid var(--fink);padding-top:8px}
-.stats dt{font-size:13px}
-.stats dd{margin:0;font:700 24px/1.2 "Space Grotesk",sans-serif}
-#list{padding:clamp(24px,5vw,56px) max(4vw,16px);max-width:760px}
-h2{font-size:22px;margin:0 0 4px}
-.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(4vw,16px) 64px}
+.hd{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px}
+#logo{width:56px;height:56px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px}
+h1{font-size:clamp(26px,4.6vw,38px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
+.wrap{max-width:980px;margin:-44px auto 40px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+.card{background:var(--paper);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(22,38,74,.08)}
+#list{padding:8px 22px 18px}
+.th{display:grid;grid-template-columns:minmax(0,1fr) 52px 104px;gap:12px;padding:12px 0 8px;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink)}
+.th span:nth-child(2){text-align:center}
 ul{list-style:none;margin:0;padding:0}
-li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.name{font-weight:500}
-.area{display:block;font-size:13px;color:var(--mute)}
-.cr{font:500 15px "Space Grotesk","Noto Sans KR",sans-serif;color:var(--mute);white-space:nowrap}
-select{font:500 16px "Space Grotesk",sans-serif;min-height:44px;width:96px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--sel);color:var(--ink)}
-select.on{border-color:var(--ink);background:var(--bg)}
-select:focus-visible,button:focus-visible{outline:3px solid #2fbf71;outline-offset:2px}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-button{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
-button.fill{background:var(--ink);color:var(--bg)}
-details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
-summary{cursor:pointer;font-weight:500;min-height:32px}
-.scale{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:12px}
-.scale span{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:500 15px "Space Grotesk",sans-serif;text-align:center}
-.scale b{display:block;font-size:13px;color:var(--mute);font-weight:500}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);min-height:0}#panel>div{position:static}}
-@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+li{display:grid;grid-template-columns:minmax(0,1fr) 52px 104px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+li label{font-weight:600}
+.cr{text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
+select{font:600 16px Pretendard,system-ui,sans-serif;min-height:44px;width:100%;padding:0 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);cursor:pointer}
+select.on{border-color:var(--navy);background:var(--hl)}
+:root[data-theme=dark] select.on{border-color:#8fa6d8}
+select:focus-visible,button:focus-visible{outline:3px solid #4d7cff;outline-offset:2px}
+.foot{display:flex;justify-content:flex-end;margin-top:14px}
+button{font:600 15px Pretendard,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#res{padding:26px 22px 24px;text-align:center;position:sticky;top:16px}
+.stamp{width:min(210px,62vw);aspect-ratio:1;margin:4px auto 0;border:5px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-content:center;transform:rotate(-8deg);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5px var(--red)}
+.stamp small{font-size:14px;font-weight:700;letter-spacing:.05em}
+#avg{font-size:62px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stamp.empty{border-style:dashed;opacity:.45}
+#msg{font:700 25px/1.3 Gaegu,"Nanum Pen Script",cursive;margin:22px 0 6px;word-break:keep-all}
+#cmp{color:var(--mute);font-size:15px;margin:0}
+#cmp b{color:var(--ink)}
+.done{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
+.done b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pop{animation:pop .35s ease}
+@keyframes pop{from{transform:rotate(-8deg) scale(1.15)}to{transform:rotate(-8deg) scale(1)}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}#res{order:-1;position:static}.th,li{grid-template-columns:minmax(0,1fr) 40px 92px}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
 </style>
 </head>
 <body>
-<main>
-<section id="panel"><div>
-  <h1>1학년 2학기 학점 계산기</h1>
-  <div>
-    <p class="lbl">평점 평균 (4.3 만점)</p>
-    <p id="avg" class="num">–</p>
-    <p id="letter">과목별 성적을 고르면 바로 계산돼요</p>
-  </div>
-  <div class="meter" aria-hidden="true"><i id="bar"></i></div>
-  <dl class="stats">
-    <div><dt>입력한 학점</dt><dd id="done">0 / 25</dd></div>
-    <div><dt>평점 × 학점 합</dt><dd id="sum">0.0</dd></div>
-    <div><dt>입력한 과목</dt><dd id="cnt">0 / 9</dd></div>
-  </dl>
-</div></section>
+<header><div class="hd">
+  <img id="logo" src="logo.png" alt="학교 로고" onerror="this.remove()">
+  <h1>경곽 1학년 학점 계산기</h1>
+</div></header>
 
-<section id="list">
-  <h2>과목별 성적</h2>
-  <p class="sub">9과목, 총 25학점(미술·체육 제외). 고르지 않은 과목은 평균에서 빠져요.</p>
-  <ul id="subjects"></ul>
-  <div class="row">
-    <button id="allA" type="button">모두 A+로 채우기</button>
-    <button id="reset" type="button" class="fill">전부 지우기</button>
-    <button id="undo" type="button" hidden>되돌리기</button>
-  </div>
-  <details>
-    <summary>사용한 4.3 만점 환산표</summary>
-    <div class="scale" id="scale"></div>
-    <p class="note">평균 = Σ(평점 × 학점) ÷ 입력한 학점 합, 소수 셋째 자리에서 반올림. 고른 성적은 이 브라우저에만 저장돼요.</p>
-  </details>
-</section>
-</main>
+<div class="wrap">
+  <section id="list" class="card">
+    <div class="th"><span>과목 (2학기)</span><span>학점</span><span>성적</span></div>
+    <ul id="subjects"></ul>
+    <div class="foot"><button id="reset" type="button">초기화</button></div>
+  </section>
+
+  <section id="res" class="card" aria-live="polite">
+    <div id="stamp" class="stamp empty"><small>평점</small><span id="avg">?</span><small>/ 4.3</small></div>
+    <p id="msg">성적을 골라 볼까요?</p>
+    <p id="cmp">과목마다 성적을 고르면 바로 계산돼요</p>
+    <div class="done"><span>입력한 학점</span><b id="done">0 / 25</b></div>
+  </section>
+</div>
 
 <script>
 {
-const subjects=[
-  ["국어","국어 II",2],["사회","현대사회와법",2],["외국어","영어 II",3],["수학","수학 II",4],
-  ["과학","기초물리학및실험 II",3],["과학","기초화학및실험 II",3],
-  ["과학","기초생명과학및실험 II",3],["과학","기초지구과학및실험 II",3],["정보과학","정보과학 II",2]
-];
+const subjects=[["국어 II",2],["현대사회와법",2],["영어 II",3],["수학 II",4],["기초물리학및실험 II",3],["기초화학및실험 II",3],["기초생명과학및실험 II",3],["기초지구과학및실험 II",3],["정보과학 II",2]];
 const scale=[["A+",4.3],["A0",4.0],["A-",3.7],["B+",3.3],["B0",3.0],["B-",2.7],["C+",2.3],["C0",2.0],["C-",1.7],["D+",1.3],["D0",1.0],["D-",0.7],["F",0.0]];
 const pts=Object.fromEntries(scale);
-const KEY="gpa-1-2-v2";const TOTAL=subjects.reduce((a,s)=>a+s[2],0);
+const TOTAL=subjects.reduce((a,s)=>a+s[1],0);
+const KEY="gpa-1-2-v2";
+const MEAN=4.0;
+const tiers=[
+  [4.25,"거의 만점! 이건 진짜 최상위권이에요"],
+  [4.1,"평균보다 확실히 위! 다음 학기엔 만점도 노려볼 만해요"],
+  [3.95,"딱 평균 라인 이상! 탄탄하게 잘 해냈어요"],
+  [3.7,"평균까지 정말 코앞이에요. 한두 과목만 올리면 바로 따라잡아요"],
+  [3.3,"충분히 올라갈 수 있는 점수예요. 2학년 때 반등하는 사람 정말 많아요"],
+  [2.7,"이번 학기는 숨 고르기! 다진 기초만큼 다음 학기에 더 크게 올라가요"],
+  [-1,"여기서부턴 올라갈 일만 남았어요. 한 과목씩 차근차근, 충분히 뒤집을 수 있어요"]
+];
 const $=id=>document.getElementById(id);
-const opts='<option value="">선택</option>'+scale.map(([g])=>`<option value="${g}">${g}</option>`).join('');
-$("subjects").innerHTML=subjects.map(([a,n,c],i)=>`<li><label for="g${i}"><span class="name">${n}</span><span class="area">${a}</span></label><span class="cr">${c}학점</span><select id="g${i}">${opts}</select></li>`).join('');
-$("scale").innerHTML=scale.map(([g,p])=>`<span>${g}<b>${p.toFixed(1)}</b></span>`).join('');
+const opts='<option value="">–</option>'+scale.map(([g])=>`<option value="${g}">${g}</option>`).join('');
+$("subjects").innerHTML=subjects.map(([n,c],i)=>`<li><label for="g${i}">${n}</label><span class="cr">${c}</span><select id="g${i}">${opts}</select></li>`).join('');
 const sels=subjects.map((_,i)=>$("g"+i));
 let saved=[];
 try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
 sels.forEach((s,i)=>{if(saved[i]&&saved[i] in pts)s.value=saved[i]});
-let last=null;
-function letterOf(v){for(const [g,p] of scale)if(v>=p-1e-9)return g;return "F"}
+let prev=null;
 function calc(){
-  let sum=0,cr=0,n=0;
-  sels.forEach((s,i)=>{s.classList.toggle("on",!!s.value);if(s.value){sum+=pts[s.value]*subjects[i][2];cr+=subjects[i][2];n++}});
-  sum=Math.round(sum*100)/100;
-  const avg=cr?Math.round(sum/cr*100)/100:null;
-  $("avg").innerHTML=avg===null?"–":avg.toFixed(2)+'<small>/ 4.3</small>';
-  $("letter").textContent=avg===null?"과목별 성적을 고르면 바로 계산돼요":cr<TOTAL?`평균 ${letterOf(avg)} 수준 · ${TOTAL-cr}학점 남음`:`평균 ${letterOf(avg)} 수준 · 전 과목 입력 완료`;
-  $("bar").style.width=avg===null?"0":(avg/4.3*100)+"%";
+  let sum=0,cr=0;
+  sels.forEach((s,i)=>{s.classList.toggle("on",!!s.value);if(s.value){sum+=pts[s.value]*subjects[i][1];cr+=subjects[i][1]}});
+  const avg=cr?Math.round(Math.round(sum*100)/100/cr*100)/100:null;
+  const st=$("stamp");
+  st.classList.toggle("empty",avg===null);
+  $("avg").textContent=avg===null?"?":avg.toFixed(2);
+  if(avg===null){$("msg").textContent="성적을 골라 볼까요?";$("cmp").textContent="과목마다 성적을 고르면 바로 계산돼요"}
+  else{
+    $("msg").textContent=tiers.find(t=>avg>=t[0]-1e-9)[1];
+    const d=Math.round((avg-MEAN)*100)/100;
+    $("cmp").innerHTML=d>=0?`평균 4.0보다 <b>+${d.toFixed(2)}</b>`:`평균 4.0까지 <b>${(-d).toFixed(2)}</b> 남았어요`;
+  }
+  if(avg!==prev&&avg!==null){st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop")}
+  prev=avg;
   $("done").textContent=`${cr} / ${TOTAL}`;
-  $("sum").textContent=sum.toFixed(1);
-  $("cnt").textContent=`${n} / ${subjects.length}`;
   try{localStorage.setItem(KEY,JSON.stringify(sels.map(s=>s.value)))}catch(e){}
 }
-sels.forEach(s=>s.addEventListener("change",()=>{$("undo").hidden=true;calc()}));
-function bulk(v){last=sels.map(s=>s.value);sels.forEach(s=>s.value=v);$("undo").hidden=false;calc()}
-$("allA").onclick=()=>bulk("A+");
-$("reset").onclick=()=>bulk("");
-$("undo").onclick=()=>{if(last){sels.forEach((s,i)=>s.value=last[i]);last=null}$("undo").hidden=true;calc()};
+sels.forEach(s=>s.addEventListener("change",calc));
+$("reset").onclick=()=>{sels.forEach(s=>s.value="");calc()};
 calc();
 }
 </script>
