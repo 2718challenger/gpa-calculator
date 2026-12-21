@@ -16,7 +16,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
 header{background:var(--navy);color:#fff;padding:22px max(4vw,16px) 64px}
 .hd{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:14px}
-#logo{width:56px;height:56px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px}
+#logo{width:clamp(52px,9vw,72px);height:auto;aspect-ratio:1;flex:none}
 h1{font-size:clamp(26px,4.6vw,38px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em}
 .wrap{max-width:980px;margin:-44px auto 40px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
 .card{background:var(--paper);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(22,38,74,.08)}
@@ -38,9 +38,7 @@ button{font:600 15px Pretendard,system-ui,sans-serif;min-height:44px;padding:0 1
 .stamp small{font-size:14px;font-weight:700;letter-spacing:.05em}
 #avg{font-size:62px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stamp.empty{border-style:dashed;opacity:.45}
-#msg{font:700 25px/1.3 Gaegu,"Nanum Pen Script",cursive;margin:22px 0 6px;word-break:keep-all}
-#cmp{color:var(--mute);font-size:15px;margin:0}
-#cmp b{color:var(--ink)}
+#msg{font:700 25px/1.3 Gaegu,"Nanum Pen Script",cursive;margin:22px 0 0;word-break:keep-all}
 .done{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;font-size:15px;color:var(--mute)}
 .done b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pop{animation:pop .35s ease}
@@ -65,7 +63,6 @@ button{font:600 15px Pretendard,system-ui,sans-serif;min-height:44px;padding:0 1
   <section id="res" class="card" aria-live="polite">
     <div id="stamp" class="stamp empty"><small>평점</small><span id="avg">?</span><small>/ 4.3</small></div>
     <p id="msg">성적을 골라 볼까요?</p>
-    <p id="cmp">과목마다 성적을 고르면 바로 계산돼요</p>
     <div class="done"><span>입력한 학점</span><b id="done">0 / 25</b></div>
   </section>
 </div>
@@ -77,7 +74,6 @@ const scale=[["A+",4.3],["A0",4.0],["A-",3.7],["B+",3.3],["B0",3.0],["B-",2.7],[
 const pts=Object.fromEntries(scale);
 const TOTAL=subjects.reduce((a,s)=>a+s[1],0);
 const KEY="gpa-1-2-v2";
-const MEAN=4.0;
 const tiers=[
   [4.25,"거의 만점! 이건 진짜 최상위권이에요"],
   [4.1,"평균보다 확실히 위! 다음 학기엔 만점도 노려볼 만해요"],
@@ -102,11 +98,9 @@ function calc(){
   const st=$("stamp");
   st.classList.toggle("empty",avg===null);
   $("avg").textContent=avg===null?"?":avg.toFixed(2);
-  if(avg===null){$("msg").textContent="성적을 골라 볼까요?";$("cmp").textContent="과목마다 성적을 고르면 바로 계산돼요"}
+  if(avg===null){$("msg").textContent="성적을 골라 볼까요?"}
   else{
     $("msg").textContent=tiers.find(t=>avg>=t[0]-1e-9)[1];
-    const d=Math.round((avg-MEAN)*100)/100;
-    $("cmp").innerHTML=d>=0?`평균 4.0보다 <b>+${d.toFixed(2)}</b>`:`평균 4.0까지 <b>${(-d).toFixed(2)}</b> 남았어요`;
   }
   if(avg!==prev&&avg!==null){st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop")}
   prev=avg;
