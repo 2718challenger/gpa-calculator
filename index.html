@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1학년 2학기 학점 계산기</title>
-<meta name="claude:search" content="1학년 2학기 9과목의 성적을 골라 4.3 만점 평점 평균을 계산하는 학점 계산기. 과목마다 A+부터 F까지 고르면 학점 가중 평균이 도장처럼 찍히고, 점수대에 맞는 응원 문구가 손글씨로 나온다. 1학기 평점과 합친 1학년 전체 평균, 목표 평점에 필요한 성적, 결과 복사도 된다. 하늘색과 파란색 학교 색으로 꾸민 GPA 계산기.">
+<meta name="claude:search" content="1학년 2학기 9과목의 성적을 골라 4.3 만점 평점 평균을 계산하는 학점 계산기. 과목마다 A+부터 F까지 고르면 학점 가중 평균이 도장처럼 찍히고, 점수대에 맞는 응원 문구가 손글씨로 나온다. 1학기 평점과 합친 1학년 전체 평균, 목표 평점에 필요한 성적, 결과 복사, 과목별 학점 비율 원그래프도 있다. 하늘색과 파란색 학교 색으로 꾸민 GPA 계산기.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@ header{background:linear-gradient(160deg,light-dark(#bdeafb,#1b2f72),light-dark(
 .hd{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:16px}
 #logo{width:clamp(58px,10vw,84px);height:auto;aspect-ratio:1;flex:none;filter:drop-shadow(0 2px 6px rgba(24,34,94,.25))}
 h1{font-size:clamp(26px,4.6vw,38px);line-height:1.1;margin:0;font-weight:800;letter-spacing:-.02em;color:light-dark(#18225e,#fff)}
-.wrap{max-width:980px;margin:-46px auto 40px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+.wrap{max-width:980px;margin:-46px auto 40px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start;grid-auto-flow:row dense}
 .card{background:var(--paper);border-radius:16px;box-shadow:0 1px 2px rgba(24,34,94,.06),0 10px 28px rgba(48,60,156,.12)}
 #list{padding:8px 22px 18px}
 .th{display:grid;grid-template-columns:minmax(0,1fr) 52px 104px;gap:12px;padding:12px 0 8px;font-size:13px;color:var(--mute);border-bottom:2px solid var(--blue)}
@@ -56,6 +56,21 @@ input{font:600 16px Pretendard,system-ui,sans-serif;min-height:44px;width:100%;p
 input:focus-visible{outline:3px solid #46b4ee;outline-offset:2px}
 .out{margin:12px 0 0;font-size:15px;word-break:keep-all}
 .out b{font-size:26px;color:var(--ink2);font-variant-numeric:tabular-nums;margin-right:6px}
+#pie{grid-column:2;padding:20px 22px 22px}
+#pie h2{font-size:17px;margin:0 0 12px;color:var(--ink2)}
+.pw{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+#donut{width:150px;height:150px;display:block}
+#donut circle{transition:opacity .2s}
+.ctr{font:800 22px Pretendard,sans-serif;fill:var(--ink)}
+.ctr2{font:600 12px Pretendard,sans-serif;fill:var(--mute)}
+#legend{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:0;border:0;font-size:13px}
+#legend i{width:10px;height:10px;border-radius:3px}
+#legend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#legend b{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+#legend li.off{opacity:.45}
+@media(max-width:760px){#pie{grid-column:auto}}
+@media(max-width:420px){.pw{grid-template-columns:minmax(0,1fr)}#donut{margin:0 auto}}
 @media(max-width:760px){#more{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}#res{order:-1;position:static}.th,li{grid-template-columns:minmax(0,1fr) 40px 92px}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
@@ -81,6 +96,14 @@ input:focus-visible{outline:3px solid #46b4ee;outline-offset:2px}
     <div class="done"><span>입력한 학점</span><b id="done">0 / 25</b></div>
     <button id="copy" type="button">결과 복사하기</button>
     <p id="copied"></p>
+  </section>
+
+  <section id="pie" class="card">
+    <h2>과목별 학점 비율</h2>
+    <div class="pw">
+      <svg id="donut" viewBox="0 0 150 150" role="img" aria-label="과목별 학점 비율 원그래프"></svg>
+      <ul id="legend"></ul>
+    </div>
   </section>
 
   <section id="more" class="card">
@@ -151,6 +174,12 @@ xs.forEach(k=>{if(typeof xsaved[k]==="string")$(k).value=xsaved[k]});
 const num=k=>{const v=parseFloat($(k).value);return isFinite(v)?v:null};
 const letterFor=v=>{for(let i=scale.length-1;i>=0;i--)if(scale[i][1]>=v-1e-9)return scale[i][0];return null};
 let copyText="";
+const colors=["#303c9c","#4a63c9","#46b4ee","#2a8f9e","#7a5fd0","#6f8ee0","#7fd0f5","#e2ac7e","#b8c7ee"];
+{
+  const R=56,C=2*Math.PI*R;let off=0;
+  $("donut").innerHTML=subjects.map(([n,c],i)=>{const len=c/TOTAL*C;const el=`<circle id="sl${i}" cx="75" cy="75" r="${R}" fill="none" stroke="${colors[i]}" stroke-width="26" stroke-dasharray="${len-1.2} ${C-len+1.2}" stroke-dashoffset="${-off}" transform="rotate(-90 75 75)"><title>${n} ${c}학점</title></circle>`;off+=len;return el}).join('')+`<text class="ctr" x="75" y="78" text-anchor="middle">${TOTAL}학점</text><text class="ctr2" id="ctr2" x="75" y="96" text-anchor="middle"></text>`;
+  $("legend").innerHTML=subjects.map(([n,c],i)=>`<li id="lg${i}"><i style="background:${colors[i]}"></i><span>${n}</span><b>${c}학점 · ${Math.round(c/TOTAL*100)}%</b></li>`).join('');
+}
 let prev=null;
 function calc(){
   let sum=0,cr=0;
@@ -166,6 +195,8 @@ function calc(){
   if(avg!==prev&&avg!==null){st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop")}
   prev=avg;
   $("done").textContent=`${cr} / ${TOTAL}`;
+  sels.forEach((s,i)=>{const off=cr>0&&!s.value;$("sl"+i).style.opacity=off?.3:1;$("lg"+i).classList.toggle("off",off)});
+  $("ctr2").textContent=cr&&cr<TOTAL?`${cr}학점 입력`:"";
   const exact=cr?Math.round(sum/cr*1000)/1000:null;
   $("exact").innerHTML=exact===null?"":`정확한 값 <b>${exact.toFixed(3)}</b>`;
   // 1학년 전체 평균
