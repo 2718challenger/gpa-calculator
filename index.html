@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1학년 2학기 학점 계산기</title>
-<meta name="claude:search" content="1학년 2학기 9과목의 성적을 골라 4.3 만점 평점 평균을 계산하는 학점 계산기. 과목마다 A+부터 F까지 고르면 학점 가중 평균이 도장처럼 찍히고, 점수대에 맞는 응원 문구가 손글씨로 나온다. 하늘색과 파란색 학교 색으로 꾸민 GPA 계산기.">
+<meta name="claude:search" content="1학년 2학기 9과목의 성적을 골라 4.3 만점 평점 평균을 계산하는 학점 계산기. 과목마다 A+부터 F까지 고르면 학점 가중 평균이 도장처럼 찍히고, 점수대에 맞는 응원 문구가 손글씨로 나온다. 1학기 평점과 합친 1학년 전체 평균, 목표 평점에 필요한 성적, 결과 복사도 된다. 하늘색과 파란색 학교 색으로 꾸민 GPA 계산기.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
@@ -42,6 +42,21 @@ button{font:600 15px Pretendard,system-ui,sans-serif;min-height:44px;padding:0 1
 .done b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pop{animation:pop .35s ease}
 @keyframes pop{from{transform:rotate(-6deg) scale(1.12)}to{transform:rotate(-6deg) scale(1)}}
+#exact{margin:14px 0 0;font-size:15px;color:var(--mute)}
+#exact b{color:var(--ink2);font-variant-numeric:tabular-nums}
+#copy{margin-top:16px;width:100%;border-color:var(--ink2);color:var(--ink2)}
+#copied{min-height:20px;margin:6px 0 0;font-size:13px;color:var(--mute)}
+#more{grid-column:1;padding:20px 22px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#more h2{font-size:17px;margin:0 0 4px;color:var(--ink2)}
+#more p.d{margin:0 0 12px;font-size:14px;color:var(--mute)}
+.box{background:var(--hl);border-radius:12px;padding:16px}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+input{font:600 16px Pretendard,system-ui,sans-serif;min-height:44px;width:100%;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+input:focus-visible{outline:3px solid #46b4ee;outline-offset:2px}
+.out{margin:12px 0 0;font-size:15px;word-break:keep-all}
+.out b{font-size:26px;color:var(--ink2);font-variant-numeric:tabular-nums;margin-right:6px}
+@media(max-width:760px){#more{grid-column:auto;grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}#res{order:-1;position:static}.th,li{grid-template-columns:minmax(0,1fr) 40px 92px}}
 @media(prefers-reduced-motion:reduce){.pop{animation:none}}
 </style>
@@ -62,7 +77,30 @@ button{font:600 15px Pretendard,system-ui,sans-serif;min-height:44px;padding:0 1
   <section id="res" class="card" aria-live="polite">
     <div id="stamp" class="stamp empty"><small>평점</small><span id="avg">?</span><small>/ 4.3</small></div>
     <p id="msg">성적을 골라 볼까요?</p>
+    <p id="exact"></p>
     <div class="done"><span>입력한 학점</span><b id="done">0 / 25</b></div>
+    <button id="copy" type="button">결과 복사하기</button>
+    <p id="copied"></p>
+  </section>
+
+  <section id="more" class="card">
+    <div class="box">
+      <h2>1학년 전체 평균</h2>
+      <p class="d">1학기 평점과 학점을 넣으면 2학기와 합쳐 계산해요</p>
+      <div class="fl">
+        <label for="s1g">1학기 평점<input id="s1g" type="number" inputmode="decimal" min="0" max="4.3" step="0.001" placeholder="예: 4.05"></label>
+        <label for="s1c">1학기 학점<input id="s1c" type="number" inputmode="numeric" min="1" max="40" step="1" placeholder="예: 26"></label>
+      </div>
+      <p class="out" id="yr">2학기 성적도 골라 주면 바로 나와요</p>
+    </div>
+    <div class="box">
+      <h2>목표 평점</h2>
+      <p class="d">아직 안 고른 과목에서 받아야 할 성적을 알려줘요</p>
+      <div class="fl">
+        <label for="goal">목표 평점<input id="goal" type="number" inputmode="decimal" min="0" max="4.3" step="0.01" placeholder="예: 4.0"></label>
+      </div>
+      <p class="out" id="need">목표 평점을 넣어 보세요</p>
+    </div>
   </section>
 </div>
 
@@ -72,7 +110,8 @@ const subjects=[["국어 II",2],["현대사회와법",2],["영어 II",3],["수�
 const scale=[["A+",4.3],["A0",4.0],["A-",3.7],["B+",3.3],["B0",3.0],["B-",2.7],["C+",2.3],["C0",2.0],["C-",1.7],["D+",1.3],["D0",1.0],["D-",0.7],["F",0.0]];
 const pts=Object.fromEntries(scale);
 const TOTAL=subjects.reduce((a,s)=>a+s[1],0);
-const KEY="gpa-1-2-v2";
+const KEY="gpa-1-2-v2",XKEY="gpa-1-2-extra-v1";
+const xs=["s1g","s1c","goal"];
 const tiers=[
   [4.25,"거의 만점! 이건 진짜 최상위권이에요"],
   [4.1,"평균보다 확실히 위! 다음 학기엔 만점도 노려볼 만해요"],
@@ -89,6 +128,12 @@ const sels=subjects.map((_,i)=>$("g"+i));
 let saved=[];
 try{saved=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
 sels.forEach((s,i)=>{if(saved[i]&&saved[i] in pts)s.value=saved[i]});
+let xsaved={};
+try{xsaved=JSON.parse(localStorage.getItem(XKEY)||"{}")}catch(e){}
+xs.forEach(k=>{if(typeof xsaved[k]==="string")$(k).value=xsaved[k]});
+const num=k=>{const v=parseFloat($(k).value);return isFinite(v)?v:null};
+const letterFor=v=>{for(let i=scale.length-1;i>=0;i--)if(scale[i][1]>=v-1e-9)return scale[i][0];return null};
+let copyText="";
 let prev=null;
 function calc(){
   let sum=0,cr=0;
@@ -104,9 +149,35 @@ function calc(){
   if(avg!==prev&&avg!==null){st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop")}
   prev=avg;
   $("done").textContent=`${cr} / ${TOTAL}`;
-  try{localStorage.setItem(KEY,JSON.stringify(sels.map(s=>s.value)))}catch(e){}
+  const exact=cr?Math.round(sum/cr*1000)/1000:null;
+  $("exact").innerHTML=exact===null?"":`정확한 값 <b>${exact.toFixed(3)}</b>`;
+  // 1학년 전체 평균
+  const g1=num("s1g"),c1=num("s1c");
+  let yr=null;
+  if(g1===null||c1===null||g1<0||g1>4.3||c1<=0)$("yr").textContent="1학기 평점과 학점을 넣어 보세요";
+  else if(!cr)$("yr").textContent="2학기 성적도 골라 주면 바로 나와요";
+  else{yr=(g1*c1+sum)/(c1+cr);$("yr").innerHTML=`<b>${(Math.round(yr*100)/100).toFixed(2)}</b>정확히 ${(Math.round(yr*1000)/1000).toFixed(3)} · ${c1+cr}학점`}
+  // 목표 평점
+  const goal=num("goal"),left=TOTAL-cr;
+  if(goal===null||goal<0||goal>4.3)$("need").textContent="목표 평점을 넣어 보세요";
+  else if(!left)$("need").innerHTML=exact>=goal-1e-9?"<b>달성!</b>목표를 해냈어요. 정말 잘했어요":"조금만 더! 다음 학기엔 충분히 닿을 거리예요";
+  else{
+    const req=(goal*TOTAL-sum)/left;
+    if(req<=1e-9)$("need").innerHTML="<b>확정!</b>남은 과목과 상관없이 이미 목표를 넘었어요";
+    else if(req>4.3+1e-9)$("need").textContent="이번 학기 목표로는 빠듯하지만, 남은 과목 하나하나가 다 힘이 돼요. 목표를 조금 낮춰서도 확인해 보세요";
+    else $("need").innerHTML=`<b>${letterFor(req)}</b>남은 ${left}학점에서 평균 ${letterFor(req)} 이상이면 목표 달성이에요`;
+  }
+  copyText=exact===null?"":`1학년 2학기 평점 ${avg.toFixed(2)} (정확히 ${exact.toFixed(3)}) / 4.3, ${cr}학점`+(yr===null?"":`\n1학년 전체 평균 ${(Math.round(yr*100)/100).toFixed(2)} (정확히 ${(Math.round(yr*1000)/1000).toFixed(3)})`);
+  $("copy").hidden=!copyText;
+  try{localStorage.setItem(KEY,JSON.stringify(sels.map(s=>s.value)));localStorage.setItem(XKEY,JSON.stringify(Object.fromEntries(xs.map(k=>[k,$(k).value]))))}catch(e){}
 }
 sels.forEach(s=>s.addEventListener("change",calc));
+xs.forEach(k=>$(k).addEventListener("input",calc));
+$("copy").onclick=()=>{
+  $("copied").textContent="";
+  const done=()=>{$("copied").textContent="복사했어요"};
+  try{navigator.clipboard.writeText(copyText).then(done,()=>{$("copied").textContent=copyText})}catch(e){$("copied").textContent=copyText}
+};
 $("reset").onclick=()=>{sels.forEach(s=>s.value="");calc()};
 calc();
 }
